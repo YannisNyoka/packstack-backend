@@ -7,6 +7,7 @@ import * as appointmentService from '../services/appointmentService.js';
 import * as depositService from '../services/depositService.js';
 import { getLoyaltyHistory } from '../services/loyaltyService.js';
 import { changeCustomerPassword, updateOwnProfile, toPublicCustomer } from '../services/customerAuthService.js';
+import { getMyConversation, sendMessageAsCustomer } from '../services/messagingService.js';
 import { Customer } from '../models/Customer.js';
 import { ApiError } from '../lib/ApiError.js';
 import { env } from '../config/env.js';
@@ -223,6 +224,25 @@ router.post('/password', validate(changePasswordSchema), async (req, res, next) 
     });
     setRefreshCookie(res, req.params.tenantSlug, refreshToken);
     res.json({ accessToken });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/messages', async (req, res, next) => {
+  try {
+    res.json(await getMyConversation(req.customerAuth.customerId));
+  } catch (err) {
+    next(err);
+  }
+});
+
+const sendOwnMessageSchema = z.object({ body: z.string().trim().min(1).max(2000) });
+
+router.post('/messages', rateLimitBookingByTenant, validate(sendOwnMessageSchema), async (req, res, next) => {
+  try {
+    const result = await sendMessageAsCustomer({ tenant: req.tenant, customerId: req.customerAuth.customerId, body: req.body.body });
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }

@@ -139,8 +139,8 @@ const planSchema = z.object({
   billingInterval: z.enum(['monthly', 'annual']).default('monthly'),
   limits: z.object({
     maxStaff: z.number().int().min(1),
-    maxAppointmentsPerMonth: z.number().int().min(1),
-    whatsappMessagesPerMonth: z.number().int().min(0),
+    // null means unlimited - see models/Plan.js.
+    maxAppointmentsPerMonth: z.number().int().min(1).nullable(),
     customDomainAllowed: z.boolean().default(false),
   }),
 });

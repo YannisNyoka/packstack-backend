@@ -14,6 +14,7 @@ import tenantSettingsRoutes from './tenantSettingsRoutes.js';
 import analyticsRoutes from './analyticsRoutes.js';
 import customerAccountAuthRoutes from './customerAccountAuthRoutes.js';
 import customerAccountRoutes from './customerAccountRoutes.js';
+import messagingRoutes from './messagingRoutes.js';
 
 const router = Router({ mergeParams: true });
 
@@ -28,6 +29,7 @@ router.use('/public', publicRoutes);
 router.use('/services', serviceRoutes);
 router.use('/staff', staffRoutes);
 router.use('/customers', customerRoutes);
+router.use('/conversations', messagingRoutes);
 // Must be mounted before '/account' below (and never nested under
 // '/customers', which applies requireAuth() - staff-only - to its entire
 // subtree) - Express matches these by registration order, and

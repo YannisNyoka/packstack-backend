@@ -69,7 +69,7 @@ describe('suspended tenant gating', () => {
       name: 'Starter',
       priceZAR: 499,
       billingInterval: 'monthly',
-      limits: { maxStaff: 3, maxAppointmentsPerMonth: 200, whatsappMessagesPerMonth: 500, customDomainAllowed: false },
+      limits: { maxStaff: 3, maxAppointmentsPerMonth: 200, customDomainAllowed: false },
     });
 
     const res = await request(app)

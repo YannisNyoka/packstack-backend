@@ -43,14 +43,14 @@ describe('GET /api/platform/overview', () => {
       name: 'Standard',
       priceZAR: 99,
       billingInterval: 'monthly',
-      limits: { maxStaff: 5, maxAppointmentsPerMonth: 500, whatsappMessagesPerMonth: 100, customDomainAllowed: false },
+      limits: { maxStaff: 5, maxAppointmentsPerMonth: 500, customDomainAllowed: false },
     });
     const annualPlan = await Plan.create({
       key: 'annual',
       name: 'Annual',
       priceZAR: 1200,
       billingInterval: 'annual',
-      limits: { maxStaff: 5, maxAppointmentsPerMonth: 500, whatsappMessagesPerMonth: 100, customDomainAllowed: false },
+      limits: { maxStaff: 5, maxAppointmentsPerMonth: 500, customDomainAllowed: false },
     });
 
     // 1. Still on trial, no subscription at all.

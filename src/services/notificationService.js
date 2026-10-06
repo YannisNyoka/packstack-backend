@@ -4,6 +4,10 @@ import { sendWhatsAppMessage } from '../lib/providers/watiClient.js';
 import { sendEmail } from '../lib/providers/resendClient.js';
 import { env } from '../config/env.js';
 
+function truncate(text, maxLength) {
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
+}
+
 async function sendViaWhatsApp({ customer, message }) {
   if (!customer.phone) return;
   try {
@@ -143,4 +147,37 @@ export async function sendAppointmentReminder({ tenant, appointment, customer, s
     sendViaWhatsApp({ customer, message }),
     sendViaEmail({ tenant, to: customer.email, subject: `Reminder: your appointment tomorrow - ${tenant.displayName}`, message }),
   ]);
+}
+
+/**
+ * Same best-effort, never-throws contract as sendBookingConfirmation - fired
+ * by services/messagingService.js#sendMessageAsStaff. WhatsApp+email, same
+ * as the rest of this file's customer-facing notices, since a customer
+ * browsing the dashboard isn't a safe assumption - this is what actually
+ * gets them back to /account to read the reply.
+ */
+export async function sendNewMessageToCustomer({ tenant, customer, preview }) {
+  const accountUrl = `https://${tenant.slug}.${env.BASE_DOMAIN}/account`;
+  const message =
+    `Hi ${customer.name}, you have a new message from ${tenant.displayName}: "${truncate(preview, 120)}" ` +
+    `View and reply: ${accountUrl}`;
+
+  await Promise.all([
+    sendViaWhatsApp({ customer, message }),
+    sendViaEmail({ tenant, to: customer.email, subject: `New message from ${tenant.displayName}`, message }),
+  ]);
+}
+
+/**
+ * Same best-effort, never-throws contract as sendNewMessageToCustomer, fired
+ * by services/messagingService.js#sendMessageAsCustomer. Email only to the
+ * owner - this is an internal alert, not a customer-facing touchpoint, so it
+ * doesn't need the WhatsApp+email pairing the rest of this file uses.
+ */
+export async function sendNewMessageToStaff({ tenant, owner, customer, preview }) {
+  const message =
+    `Hi, you have a new message from ${customer.name} in ${tenant.displayName}: "${truncate(preview, 120)}" ` +
+    `Reply from your dashboard.`;
+
+  await sendViaEmail({ tenant, to: owner.email, subject: `New message from ${customer.name}`, message });
 }

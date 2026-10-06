@@ -30,14 +30,14 @@ describe('GET /api/public/plans', () => {
       name: 'Growth',
       priceZAR: 599,
       billingInterval: 'monthly',
-      limits: { maxStaff: 6, maxAppointmentsPerMonth: 500, whatsappMessagesPerMonth: 1000, customDomainAllowed: true },
+      limits: { maxStaff: 6, maxAppointmentsPerMonth: 500, customDomainAllowed: true },
     });
     await Plan.create({
       key: 'starter',
       name: 'Starter',
       priceZAR: 299,
       billingInterval: 'monthly',
-      limits: { maxStaff: 2, maxAppointmentsPerMonth: 150, whatsappMessagesPerMonth: 200, customDomainAllowed: false },
+      limits: { maxStaff: 2, maxAppointmentsPerMonth: 150, customDomainAllowed: false },
     });
 
     const res = await request(app).get('/api/public/plans');
@@ -49,7 +49,7 @@ describe('GET /api/public/plans', () => {
       name: 'Starter',
       priceZAR: 299,
       billingInterval: 'monthly',
-      limits: { maxStaff: 2, maxAppointmentsPerMonth: 150, whatsappMessagesPerMonth: 200, customDomainAllowed: false },
+      limits: { maxStaff: 2, maxAppointmentsPerMonth: 150, customDomainAllowed: false },
     });
   });
 
@@ -59,7 +59,7 @@ describe('GET /api/public/plans', () => {
       name: 'Retired Plan',
       priceZAR: 199,
       billingInterval: 'monthly',
-      limits: { maxStaff: 1, maxAppointmentsPerMonth: 50, whatsappMessagesPerMonth: 50, customDomainAllowed: false },
+      limits: { maxStaff: 1, maxAppointmentsPerMonth: 50, customDomainAllowed: false },
       active: false,
     });
 
