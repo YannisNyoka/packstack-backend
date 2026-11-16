@@ -5,6 +5,7 @@ import { requireSuperAdmin } from '../middleware/auth.js';
 import * as platformService from '../services/platformService.js';
 import platformAuthRoutes from './platformAuthRoutes.js';
 import platformBillingRoutes from './platformBillingRoutes.js';
+import platformSiteContentRoutes from './platformSiteContentRoutes.js';
 import { Plan } from '../models/Plan.js';
 import { ApiError } from '../lib/ApiError.js';
 
@@ -20,6 +21,8 @@ router.use('/auth', platformAuthRoutes);
 router.use('/billing', platformBillingRoutes);
 
 router.use(requireSuperAdmin());
+
+router.use('/site-content', platformSiteContentRoutes);
 
 const provisionTenantSchema = z.object({
   slug: z

@@ -11,6 +11,7 @@ import platformRoutes from './routes/platformRoutes.js';
 import publicDomainRoutes from './routes/publicDomainRoutes.js';
 import publicPlansRoutes from './routes/publicPlansRoutes.js';
 import publicSignupRoutes from './routes/publicSignupRoutes.js';
+import publicSiteContentRoutes from './routes/publicSiteContentRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -46,6 +47,7 @@ export function createApp() {
   app.use('/api/public/domains', publicDomainRoutes);
   app.use('/api/public/plans', publicPlansRoutes);
   app.use('/api/public/signup', publicSignupRoutes);
+  app.use('/api/public/site-content', publicSiteContentRoutes);
   app.use('/api/t/:tenantSlug', tenantRouter);
 
   app.use(notFoundHandler);
