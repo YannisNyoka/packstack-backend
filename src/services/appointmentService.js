@@ -406,7 +406,7 @@ export async function confirmPendingPaymentAppointment(appointmentId) {
   const appointment = await Appointment.findById(appointmentId).populate('customerId staffMemberId serviceIds');
   if (!appointment) return null; // no such appointment at all - not an error
 
-  if (appointment.status === 'booked') {
+  if (appointment.status === 'confirmed') {
     return { appointment, confirmed: true }; // already confirmed - webhook arrived twice, idempotent no-op
   }
 
@@ -429,7 +429,15 @@ export async function confirmPendingPaymentAppointment(appointmentId) {
       startTime: appointment.startTime,
       endTime: appointment.endTime,
     });
-    appointment.status = 'booked';
+    // 'confirmed', not 'booked' - a successful deposit payment already is the
+    // confirmation (that's the whole point of requiring one), so this must
+    // not land back in the same status the dashboard shows a manual
+    // "Confirm" button for. paymentStatus mirrors what paymentService.js's
+    // recordPayment() sets for a staff-recorded online payment, so this
+    // appointment reads the same way in the dashboard regardless of which
+    // path actually collected the money.
+    appointment.status = 'confirmed';
+    appointment.paymentStatus = 'paid_online';
     await appointment.save();
   } catch (err) {
     if (!isDuplicateSlotError(err) && !(err instanceof ApiError && err.code === 'SLOT_CONFLICT')) throw err;

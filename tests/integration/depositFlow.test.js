@@ -289,7 +289,8 @@ describe('deposit checkout flow', () => {
       expect(res.status).toBe(200);
 
       const appointment = await runWithTenant(tenant._id, async () => Appointment.findById(appointmentId));
-      expect(appointment.status).toBe('booked');
+      expect(appointment.status).toBe('confirmed');
+      expect(appointment.paymentStatus).toBe('paid_online');
 
       const payment = await runWithTenant(tenant._id, async () => Payment.findOne({ appointmentId }));
       expect(payment.status).toBe('succeeded');
@@ -346,7 +347,7 @@ describe('deposit checkout flow', () => {
       }
 
       const appointment = await runWithTenant(tenant._id, async () => Appointment.findById(appointmentId));
-      expect(appointment.status).toBe('booked');
+      expect(appointment.status).toBe('confirmed');
     });
 
     it('cancels (never double-books) when the slot was taken by someone else before the deposit confirmed', async () => {
@@ -421,7 +422,7 @@ describe('deposit checkout flow', () => {
       const [winner, loserA, loserB] = await runWithTenant(tenant._id, async () =>
         Promise.all([Appointment.findById(winnerId), Appointment.findById(loserAId), Appointment.findById(loserBId)])
       );
-      expect(winner.status).toBe('booked');
+      expect(winner.status).toBe('confirmed');
       expect(loserA.status).toBe('cancelled');
       expect(loserA.cancelledReason).toMatch(/taken by someone else/i);
       expect(loserB.status).toBe('cancelled');
